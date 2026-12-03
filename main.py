@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
-"""The Worst Excuse for Replying k to a Three-Paragraph Message.
+"""Write one funny one-line excuse for replying 'k' to a three-paragraph message.
 
-Writes one funny one-line excuse as plain text to
+Deterministic, stdlib only, no network. Writes plain text to
 $MAKEFUN_OUTPUT_DIR/entry.txt (fallback: local out/entry.txt).
-Deterministic, stdlib only, no network, no arguments.
 """
 
 import os
 from pathlib import Path
 
 ENTRY = (
-    "Sorry \u2014 I read all three paragraphs twice, felt genuinely moved, "
-    "then replied 'k' because my brain filed your heartfelt essay under "
-    "Terms & Conditions and just hit Accept."
+    "I read your three paragraphs twice and drafted a reply so thoughtful it needed "
+    "footnotes, then my thumb got stage fright and peer-reviewed the whole thing down to 'k'."
 )
 
 
-def main() -> None:
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "out"
-    output_path = Path(output_dir) / "entry.txt"
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(ENTRY + "\n", encoding="utf-8")
+def main() -> int:
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "out"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    text = ENTRY.strip()
+    assert 1 <= len(text) <= 280, f"entry length {len(text)} outside 1-280 gate"
+    assert text.strip(), "entry must not be blank"
+    assert "\n" not in text, "entry must be a single line"
+    (out_dir / "entry.txt").write_text(text + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
